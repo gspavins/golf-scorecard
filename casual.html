@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Casual round</title>
+<link rel="icon" type="image/png" href="golf-icon.png">
+<link rel="apple-touch-icon" href="golf-icon.png">
+<meta name="theme-color" content="#293234">
+<style>
+  :root{--ink:#293234;--card:#f4f7f4;--line:#c3ccc3;--hair:#d3ddd3;--gun:#293234;--gun-dk:#1e2627;--pastel:#c5dac5;--pastel-soft:#dceadc;--pastel-deep:#7fa87f;--dim:#6f7a76;--win:#d8ecd8;--par:#f7cdcd;--club:#f4f2ea}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#dfe6df;color:var(--ink);min-height:100vh;padding-bottom:30px}
+  .wrap{max-width:720px;margin:0 auto;min-height:100vh}
+  header{background:var(--gun);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+  header .back{font:inherit;font-size:20px;font-weight:700;color:var(--pastel);text-decoration:none;line-height:1;background:none;border:none;cursor:pointer}
+  header h1{font-family:Georgia,serif;font-size:19px;flex:1}
+  header .hbtn{font:inherit;font-size:12px;font-weight:700;color:var(--pastel);background:var(--gun-dk);border:none;border-radius:7px;padding:6px 10px;cursor:pointer}
+  .pad{padding:14px}
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+  /* setup */
+  .coursebtn{width:100%;font:inherit;font-weight:700;font-size:15px;border:1px solid var(--hair);border-radius:8px;padding:11px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+  .csub{font-size:11px;color:var(--dim);margin-bottom:12px}
+  .prow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .prow .num{width:22px;height:22px;flex:0 0 auto;border-radius:50%;background:var(--pastel-deep);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .prow input.nm{flex:1;font:inherit;font-size:15px;border:1px solid var(--hair);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink);min-width:0}
+  .prow input.hc{width:66px;font:inherit;font-size:15px;font-weight:700;text-align:center;border:1px solid var(--hair);border-radius:8px;padding:9px 4px;background:#fff;color:var(--ink);-moz-appearance:textfield}
+  .prow input.hc::-webkit-outer-spin-button,.prow input.hc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .prow .hclbl{font-size:10px;color:var(--dim);font-weight:700}
+  .prow .del{background:none;border:none;color:#b45b3e;font-size:16px;cursor:pointer;padding:2px 4px}
+  .addp{width:100%;font:inherit;font-weight:700;font-size:13px;border:1px dashed var(--pastel-deep);border-radius:8px;padding:9px;background:var(--pastel-soft);color:var(--gun-dk);cursor:pointer;margin-top:4px}
+  .addp:disabled{opacity:.4;cursor:default}
+  .startbtn{width:100%;font:inherit;font-weight:800;font-size:15px;border:none;border-radius:10px;padding:13px;background:var(--gun);color:var(--pastel);cursor:pointer;margin-top:6px}
+  .startbtn:disabled{opacity:.5;cursor:default}
+  /* scorecard */
+  .scoretop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .scoretop .t{font-family:Georgia,serif;font-size:17px;font-weight:700;color:var(--gun-dk);line-height:1.1}
+  .scoretop .d{font-size:11px;color:var(--dim)}
+  .gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:#fff}
+  table.sc{border-collapse:collapse;font-size:13px;width:100%;min-width:560px}
+  table.sc th,table.sc td{padding:6px 4px;text-align:center;border:1px solid var(--hair);white-space:nowrap}
+  table.sc thead th{background:#efece3;font-size:10px;text-transform:uppercase;color:var(--dim);font-weight:700;position:sticky;top:0}
+  table.sc .rl{text-align:left;padding-left:8px;font-weight:700;position:sticky;left:0;background:#fff;z-index:2;min-width:96px}
+  table.sc thead .rl{background:#efece3;z-index:3}
+  table.sc tr.par td{background:var(--par);font-weight:700;color:#7a2d2d}
+  table.sc tr.par .rl{background:var(--par)}
+  table.sc tr.si td{color:#888;font-size:11px}
+  table.sc td.score{cursor:pointer;font-weight:700;font-size:15px;min-width:34px}
+  table.sc td.score:active{background:var(--pastel-soft)}
+  table.sc td.tot{background:#efece3;font-weight:800}
+  table.sc td.birdie .v{display:inline-block;border:2px solid #0f5c34;border-radius:50%;width:24px;height:24px;line-height:20px}
+  table.sc td.capped .v{display:inline-block;border:2px solid #c0392b;border-radius:50%;width:24px;height:24px;line-height:20px}
+  /* leaderboard */
+  .lb{margin-top:12px}
+  .lb table{width:100%;border-collapse:collapse;font-size:14px}
+  .lb th,.lb td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--hair)}
+  .lb th{font-size:10px;text-transform:uppercase;color:var(--dim);letter-spacing:.04em}
+  .lb td.nm{text-align:left;font-family:Georgia,serif;font-weight:700;font-size:15px}
+  .lb td.g{font-weight:800}
+  .lb tr.lead td{background:var(--win)}
+  .lb .pos{color:var(--dim);font-weight:800;width:22px}
+  .toggle{display:flex;gap:6px;margin:10px 0}
+  .toggle button{flex:1;font:inherit;font-weight:700;font-size:11px;padding:7px;border-radius:7px;border:1px solid var(--hair);background:#fff;color:var(--dim);cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+  .toggle button.on{background:var(--gun);color:var(--pastel);border-color:var(--gun)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .actions button{flex:1;min-width:120px;font:inherit;font-weight:700;font-size:13px;padding:11px;border-radius:9px;cursor:pointer;border:1px solid var(--gun-dk);background:#fff;color:var(--gun-dk)}
+  .actions button.primary{background:var(--gun);color:var(--pastel);border-color:var(--gun)}
+  .finalbanner{background:var(--pastel);color:var(--gun-dk);text-align:center;font-weight:800;font-size:13px;padding:8px;border-radius:8px;margin-bottom:10px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(20,25,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:100}
+  .modal[hidden]{display:none}
+  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:14px 14px 0 0;max-height:86vh;display:flex;flex-direction:column}
+  @media(min-width:560px){.modal{align-items:center}.sheet{border-radius:14px}}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--hair);font-family:Georgia,serif;font-weight:700;color:var(--gun-dk)}
+  .sheethead .x{background:none;border:none;font-size:24px;color:var(--dim);cursor:pointer}
+  .sheetbody{overflow:auto;padding:4px 0}
+  .copt{display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:11px 16px;background:none;border:none;border-bottom:1px solid var(--hair);cursor:pointer;color:var(--ink)}
+  .copt:hover{background:var(--pastel-soft)}
+  .cfilter{padding:10px 14px;border-bottom:1px solid var(--hair)}
+  .cfilter input{width:100%;font:inherit;font-size:15px;border:1px solid var(--hair);border-radius:8px;padding:9px 11px}
+  /* history */
+  .hrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer}
+  .hrow .main{flex:1;min-width:0}
+  .hrow .d{font-weight:800;font-size:14px}
+  .hrow .s{font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hrow .tag{display:inline-block;font-size:9px;font-weight:800;background:#6d6a60;color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+  .hrow .del{background:none;border:none;color:#b45b3e;font-size:18px;cursor:pointer;padding:4px}
+  .empty{text-align:center;color:var(--dim);padding:40px 20px;font-size:14px}
+  .note{font-size:11px;color:var(--dim);padding:8px 2px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="back" id="backBtn">&larr;</button>
+    <h1 id="hTitle">Casual round</h1>
+    <button class="hbtn" id="histBtn">History</button>
+  </header>
+
+  <!-- SETUP -->
+  <div class="pad" id="setupView">
+    <div class="card">
+      <h2>Course</h2>
+      <button class="coursebtn" id="courseBtn">Choose a course…</button>
+      <div class="csub" id="courseSub"></div>
+    </div>
+    <div class="card">
+      <h2>Players (2–4)</h2>
+      <div id="playerRows"></div>
+      <button class="addp" id="addPlayer">+ Add player</button>
+    </div>
+    <button class="startbtn" id="startBtn" disabled>Start round</button>
+    <div class="note">Enter each player's course handicap (a plain number). Scoring shows gross, net and Stableford.</div>
+  </div>
+
+  <!-- SCORECARD -->
+  <div class="pad" id="scoreView" hidden>
+    <div class="finalbanner" id="finalBanner" hidden>Round finalised &amp; saved</div>
+    <div class="scoretop">
+      <div><div class="t" id="scCourse"></div><div class="d" id="scDate"></div></div>
+    </div>
+    <div class="gridwrap"><table class="sc" id="scTable"></table></div>
+
+    <div class="lb card">
+      <h2>Leaderboard</h2>
+      <div class="toggle">
+        <button data-m="gross" class="on">Gross</button>
+        <button data-m="net">Net</button>
+        <button data-m="points">Stableford</button>
+      </div>
+      <table id="lbTable"></table>
+    </div>
+
+    <div class="actions">
+      <button id="finalBtn" class="primary">Mark final &amp; save</button>
+      <button id="newBtn">New casual round</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="pad" id="histView" hidden>
+    <div id="histList"><div class="empty">Loading…</div></div>
+  </div>
+</div>
+
+<!-- course picker modal -->
+<div class="modal" id="courseModal" hidden>
+  <div class="sheet">
+    <div class="sheethead"><span>Choose course</span><button class="x" id="courseClose">&times;</button></div>
+    <div class="cfilter"><input id="courseFilter" type="text" placeholder="Search courses…" autocomplete="off"></div>
+    <div class="sheetbody" id="courseOptions"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb=null;
+let COURSES={};                 // id -> {name,par,cr,slope,tee,holes:[{n,par,si,d}]}
+let courseKey=null;
+let players=[{name:'',hcap:0},{name:'',hcap:0}];  // start with 2
+let scores=[];                  // scores[playerIdx][holeN] = strokes
+let roundId=null, roundDate=null, isFinal=false;
+let lbMode='gross';
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${+d} ${mo[+m-1]} ${y}`;}
+function strokesOnHole(hc,si){let s=0;if(hc>=si)s++;if(hc>=si+18)s++;if(hc>=si+36)s++;return s;}
+
+async function fetchAllRows(table,cols){
+  const out=[];let from=0;const page=1000;
+  for(let i=0;i<25;i++){
+    const {data,error}=await sb.from(table).select(cols).range(from,from+page-1);
+    if(error)throw error;
+    if(!data||!data.length)break;
+    out.push(...data);if(data.length<page)break;from+=page;
+  }
+  return out;
+}
+
+async function loadCourses(){
+  if(typeof SUPABASE_URL==='undefined'||!SUPABASE_URL||!window.supabase)return;
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  try{
+    const cs=await fetchAllRows('courses','id,name,tee,par,cr,slope,active');
+    const hs=await fetchAllRows('course_holes','course_id,hole,distance,par,stroke_index');
+    const byC={};hs.forEach(h=>{(byC[h.course_id]||(byC[h.course_id]=[])).push(h);});
+    cs.forEach(c=>{
+      const holes=(byC[c.id]||[]).sort((a,b)=>a.hole-b.hole).map(h=>({n:h.hole,d:h.distance,par:h.par,si:h.stroke_index}));
+      if(holes.length===18)COURSES[c.id]={name:c.name,tee:c.tee||'',par:c.par,cr:c.cr,slope:c.slope,holes};
+    });
+  }catch(e){console.error('course load',e);}
+}
+
+/* ---------- setup ---------- */
+function renderPlayers(){
+  const box=document.getElementById('playerRows');
+  box.innerHTML=players.map((p,i)=>`
+    <div class="prow">
+      <span class="num">${i+1}</span>
+      <input class="nm" data-i="${i}" type="text" placeholder="Player ${i+1} name" value="${esc(p.name)}">
+      <span class="hclbl">H'cap</span>
+      <input class="hc" data-i="${i}" type="number" inputmode="numeric" min="0" max="54" value="${p.hcap}">
+      ${players.length>2?`<button class="del" data-i="${i}" title="Remove">&times;</button>`:''}
+    </div>`).join('');
+  box.querySelectorAll('input.nm').forEach(el=>el.oninput=e=>{players[+e.target.dataset.i].name=e.target.value;checkStart();});
+  box.querySelectorAll('input.hc').forEach(el=>el.oninput=e=>{players[+e.target.dataset.i].hcap=Math.max(0,Math.min(54,parseInt(e.target.value,10)||0));});
+  box.querySelectorAll('button.del').forEach(el=>el.onclick=e=>{players.splice(+e.target.dataset.i,1);renderPlayers();checkStart();});
+  document.getElementById('addPlayer').disabled=players.length>=4;
+}
+function checkStart(){
+  const named=players.filter(p=>p.name.trim()).length;
+  document.getElementById('startBtn').disabled=!(courseKey&&named>=2);
+}
+document.getElementById('addPlayer').onclick=()=>{if(players.length<4){players.push({name:'',hcap:0});renderPlayers();}};
+
+/* ---------- course picker ---------- */
+const cModal=document.getElementById('courseModal');
+function renderCourseOptions(filter){
+  const q=(filter||'').trim().toLowerCase();
+  const keys=Object.keys(COURSES).sort((a,b)=>COURSES[a].name.localeCompare(COURSES[b].name)).filter(k=>!q||COURSES[k].name.toLowerCase().includes(q));
+  const box=document.getElementById('courseOptions');
+  box.innerHTML=keys.map(k=>`<button class="copt" data-k="${k}">${esc(COURSES[k].name)}<span style="color:var(--dim);font-size:11px"> · Par ${COURSES[k].par}</span></button>`).join('')||'<div class="empty">No matches</div>';
+  box.querySelectorAll('.copt').forEach(b=>b.onclick=()=>{
+    courseKey=b.dataset.k;cModal.hidden=true;
+    const c=COURSES[courseKey];
+    document.getElementById('courseBtn').textContent=c.name;
+    document.getElementById('courseSub').textContent=`Par ${c.par}${c.tee?' · '+c.tee+' tees':''}${(c.cr!=null&&c.slope!=null)?` · CR ${c.cr}/Slope ${c.slope}`:''}`;
+    checkStart();
+  });
+}
+document.getElementById('courseBtn').onclick=()=>{
+  if(!Object.keys(COURSES).length){alert('Courses still loading — try again in a moment.');return;}
+  document.getElementById('courseFilter').value='';renderCourseOptions('');cModal.hidden=false;
+  setTimeout(()=>document.getElementById('courseFilter').focus(),50);
+};
+document.getElementById('courseClose').onclick=()=>cModal.hidden=true;
+cModal.onclick=e=>{if(e.target===cModal)cModal.hidden=true;};
+document.getElementById('courseFilter').oninput=e=>renderCourseOptions(e.target.value);
+
+/* ---------- start / scorecard ---------- */
+document.getElementById('startBtn').onclick=()=>{
+  players=players.filter(p=>p.name.trim());        // drop blank players
+  scores=players.map(()=>({}));
+  roundId='cas-'+Math.random().toString(36).slice(2,9);
+  roundDate=todayISO();isFinal=false;
+  showScore();
+};
+function showScore(){
+  document.getElementById('setupView').hidden=true;
+  document.getElementById('histView').hidden=true;
+  document.getElementById('scoreView').hidden=false;
+  document.getElementById('hTitle').textContent='Casual round';
+  const c=COURSES[courseKey];
+  document.getElementById('scCourse').textContent=c.name;
+  document.getElementById('scDate').textContent=fmtDate(roundDate)+' · '+players.length+' players';
+  document.getElementById('finalBanner').hidden=!isFinal;
+  buildGrid();renderLB();
+}
+function buildGrid(){
+  const c=COURSES[courseKey],H=c.holes;
+  const front=H.slice(0,9),back=H.slice(9);
+  function section(holes,label){
+    let head=`<tr><th class="rl">${label}</th>`+holes.map(h=>`<th>${h.n}</th>`).join('')+`<th>${label==='OUT'?'Out':'In'}</th></tr>`;
+    let par=`<tr class="par"><td class="rl">Par</td>`+holes.map(h=>`<td>${h.par}</td>`).join('')+`<td>${holes.reduce((s,h)=>s+h.par,0)}</td></tr>`;
+    let si=`<tr class="si"><td class="rl">S.I.</td>`+holes.map(h=>`<td>${h.si}</td>`).join('')+`<td></td></tr>`;
+    let prows=players.map((p,pi)=>{
+      let tot=0;
+      const cells=holes.map(h=>{
+        const v=scores[pi][h.n];
+        let cls='score';
+        if(v!=null){tot+=v;
+          if(v<h.par)cls+=' birdie';
+          const cap=h.par+strokesOnHole(p.hcap,h.si)+2;
+          if(v>cap)cls+=' capped';
+        }
+        return `<td class="${cls}" data-pi="${pi}" data-h="${h.n}"><span class="v">${v!=null?v:'·'}</span></td>`;
+      }).join('');
+      return `<tr><td class="rl">${esc(p.name)}</td>${cells}<td class="tot">${tot||''}</td></tr>`;
+    }).join('');
+    return head+par+si+prows;
+  }
+  document.getElementById('scTable').innerHTML=section(front,'OUT')+section(back,'IN');
+  if(!isFinal){
+    document.querySelectorAll('#scTable td.score').forEach(td=>td.onclick=()=>editCell(td));
+  }
+}
+function editCell(td){
+  if(isFinal)return;
+  const pi=+td.dataset.pi,h=+td.dataset.h,cur=scores[pi][h];
+  td.innerHTML=`<input type="number" inputmode="numeric" min="1" max="20" value="${cur==null?'':cur}" style="width:40px;font:inherit;font-weight:700;text-align:center;border:1px solid var(--pastel-deep);border-radius:5px">`;
+  const inp=td.querySelector('input');inp.focus();inp.select();
+  const commit=()=>{
+    const raw=inp.value.trim();
+    if(raw==='')delete scores[pi][h];
+    else{const n=parseInt(raw,10);if(!isNaN(n)&&n>0)scores[pi][h]=Math.min(n,20);}
+    buildGrid();renderLB();persistLocal();
+  };
+  inp.onblur=commit;
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur();}};
+}
+
+/* ---------- scoring ---------- */
+function playerTotals(pi){
+  const c=COURSES[courseKey],p=players[pi];
+  let gross=0,net=0,pts=0,holesPlayed=0;
+  c.holes.forEach(h=>{
+    const v=scores[pi][h.n];if(v==null)return;
+    holesPlayed++;
+    const rec=strokesOnHole(p.hcap,h.si);
+    gross+=v;
+    net+=(v-rec);
+    const netToPar=(v-rec)-h.par;
+    pts+=Math.max(0,2-netToPar);
+  });
+  return {gross,net,pts,holesPlayed};
+}
+function renderLB(){
+  const rows=players.map((p,pi)=>({name:p.name,hcap:p.hcap,...playerTotals(pi)}));
+  let sorted=[...rows];
+  if(lbMode==='points')sorted.sort((a,b)=>b.pts-a.pts);
+  else if(lbMode==='net')sorted.sort((a,b)=>a.net-b.net);
+  else sorted.sort((a,b)=>a.gross-b.gross);
+  const valOf=r=>lbMode==='points'?r.pts:lbMode==='net'?r.net:r.gross;
+  const best=sorted.length?valOf(sorted[0]):0;
+  let html=`<tr><th class="pos"></th><th style="text-align:left">Player</th><th>H'cap</th><th>Gross</th><th>Net</th><th>Pts</th></tr>`;
+  html+=sorted.map((r,i)=>{
+    const lead=(valOf(r)===best && r.holesPlayed>0)?' lead':'';
+    const hl=col=>col===lbMode?' class="g"':'';
+    return `<tr class="${lead.trim()}"><td class="pos">${i+1}</td><td class="nm">${esc(r.name)}</td><td>${r.hcap}</td><td${hl('gross')}>${r.gross||'–'}</td><td${hl('net')}>${r.net||'–'}</td><td${hl('points')}>${r.pts||'–'}</td></tr>`;
+  }).join('');
+  document.getElementById('lbTable').innerHTML=html;
+}
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');lbMode=b.dataset.m;renderLB();
+});
+
+/* ---------- persistence ---------- */
+function persistLocal(){try{localStorage.setItem('casual:current',JSON.stringify({courseKey,players,scores,roundId,roundDate,isFinal}));}catch(e){}}
+function restoreLocal(){try{const d=JSON.parse(localStorage.getItem('casual:current')||'null');if(d&&d.courseKey){return d;}}catch(e){}return null;}
+
+async function saveRound(){
+  if(!sb)return false;
+  const c=COURSES[courseKey];
+  try{
+    await sb.from('casual_rounds').upsert({
+      id:roundId,course_id:courseKey,course_name:c?c.name:'',round_date:roundDate,
+      players:players,scores:scores.reduce((o,s,i)=>{o[i]=s;return o;},{}),
+      final:isFinal,updated_at:new Date().toISOString()
+    },{onConflict:'id'});
+    return true;
+  }catch(e){console.error('save casual',e);return false;}
+}
+
+document.getElementById('finalBtn').onclick=async()=>{
+  const played=players.some((p,pi)=>Object.keys(scores[pi]).length);
+  if(!played){alert('Enter some scores first.');return;}
+  isFinal=true;document.getElementById('finalBanner').hidden=false;buildGrid();
+  const btn=document.getElementById('finalBtn');btn.textContent='Saving…';btn.disabled=true;
+  const ok=await saveRound();
+  btn.textContent=ok?'Saved ✓':'Save failed (offline?)';
+  persistLocal();
+  setTimeout(()=>{btn.textContent='Mark final & save';btn.disabled=false;},2500);
+};
+document.getElementById('newBtn').onclick=()=>{
+  localStorage.removeItem('casual:current');
+  players=[{name:'',hcap:0},{name:'',hcap:0}];courseKey=null;scores=[];roundId=null;isFinal=false;
+  document.getElementById('courseBtn').textContent='Choose a course…';
+  document.getElementById('courseSub').textContent='';
+  document.getElementById('scoreView').hidden=true;
+  document.getElementById('setupView').hidden=false;
+  renderPlayers();checkStart();
+};
+
+/* ---------- history ---------- */
+document.getElementById('histBtn').onclick=openHistory;
+async function openHistory(){
+  document.getElementById('setupView').hidden=true;
+  document.getElementById('scoreView').hidden=true;
+  document.getElementById('histView').hidden=false;
+  document.getElementById('hTitle').textContent='Casual rounds';
+  const list=document.getElementById('histList');list.innerHTML='<div class="empty">Loading…</div>';
+  if(!sb){list.innerHTML='<div class="empty">History needs a connection.</div>';return;}
+  try{
+    const {data,error}=await sb.from('casual_rounds').select('*').order('round_date',{ascending:false}).order('created_at',{ascending:false}).limit(200);
+    if(error)throw error;
+    if(!data||!data.length){list.innerHTML='<div class="empty">No casual rounds saved yet.</div>';return;}
+    list.innerHTML=data.map(r=>{
+      const names=(r.players||[]).map(p=>p.name).filter(Boolean).join(', ');
+      const tag=r.final?'<span class="tag">FINAL</span>':'';
+      return `<div class="hrow" data-id="${r.id}">
+        <div class="main"><div class="d">${fmtDate(r.round_date)}${tag}</div><div class="s">${esc(r.course_name||'')} · ${esc(names)}</div></div>
+        <button class="del" data-del="${r.id}" title="Delete">🗑</button>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.hrow').forEach(row=>row.onclick=e=>{if(e.target.closest('.del'))return;openSaved(data.find(x=>x.id===row.dataset.id));});
+    list.querySelectorAll('.del').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      if(!confirm('Delete this casual round?'))return;
+      await sb.from('casual_rounds').delete().eq('id',b.dataset.del);
+      openHistory();
+    });
+  }catch(e){list.innerHTML='<div class="empty">Couldn’t load history. '+esc(e.message||'')+'</div>';}
+}
+function openSaved(r){
+  if(!r)return;
+  courseKey=r.course_id;
+  if(!COURSES[courseKey]){alert('This round’s course isn’t loaded.');return;}
+  players=r.players||[];
+  scores=players.map((_,i)=>(r.scores&&r.scores[i])||{});
+  roundId=r.id;roundDate=r.round_date;isFinal=!!r.final;
+  showScore();
+}
+
+/* ---------- back nav ---------- */
+document.getElementById('backBtn').onclick=()=>{
+  const sv=document.getElementById('scoreView'),hv=document.getElementById('histView');
+  if(!sv.hidden||!hv.hidden){sv.hidden=true;hv.hidden=true;document.getElementById('setupView').hidden=false;document.getElementById('hTitle').textContent='Casual round';}
+  else location.href='index.html';
+};
+
+/* ---------- boot ---------- */
+(async function(){
+  renderPlayers();
+  await loadCourses();
+  // resume an in-progress round if present
+  const d=restoreLocal();
+  if(d&&d.courseKey&&COURSES[d.courseKey]&&!d.isFinal){
+    courseKey=d.courseKey;players=d.players;scores=d.scores;roundId=d.roundId;roundDate=d.roundDate;isFinal=d.isFinal;
+    showScore();
+  }
+})();
+</script>
+</body>
+</html>
