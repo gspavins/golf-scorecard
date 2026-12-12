@@ -53,37 +53,34 @@
   .finalbanner{background:var(--pastel);color:var(--gun-dk);text-align:center;font-weight:800;font-size:13px;padding:8px;border-radius:8px;margin:8px 0}
   /* swipe tabs */
   .tabs{display:flex;background:#eef2ee;border:1px solid var(--hair);border-radius:10px 10px 0 0;border-bottom:none;overflow:hidden;margin-top:10px}
+  .tabs[hidden]{display:none}
   .tabs button{flex:1;background:none;border:none;font:inherit;font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:11px;cursor:pointer;border-bottom:3px solid transparent}
   .tabs button.on{color:var(--green-dk);border-bottom-color:var(--green)}
-  .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .slides::-webkit-scrollbar{display:none}
-  .slide{flex:0 0 100%;width:100%;scroll-snap-align:start}
-  /* the grid — Gav v Phil styling */
-  .gridwrap{overflow-x:auto;border:1px solid var(--hair);background:#fff}
-  table.sc{border-collapse:collapse;width:100%;min-width:540px}
-  table.sc th,table.sc td{border:1px solid #d9d4c7;text-align:center;font-size:12px;padding:0}
+  /* the grid — Gav v Phil styling, fit-to-width (no horizontal scroll) */
+  table.sc{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff;border:1px solid var(--hair);margin-bottom:10px}
+  table.sc col.lbl{width:58px}table.sc col.sum{width:30px}
+  table.sc th,table.sc td{border:1px solid #d9d4c7;text-align:center;font-size:12px;padding:0;overflow:hidden}
   table.sc thead th{background:#efece3;font-weight:700;font-size:10px;color:var(--ink);height:22px}
   table.sc th.p3,table.sc td.p3{background:#cfe4f0}
   table.sc th.p5,table.sc td.p5{background:#e0dcef}
-  table.sc .row-label{text-align:left;padding-left:8px;font-weight:700;font-size:10.5px;background:#f5f3ec;white-space:nowrap;min-width:90px;position:sticky;left:0;z-index:2}
-  table.sc thead .row-label{background:#efece3;z-index:3}
+  table.sc .row-label{text-align:left;padding-left:5px;font-weight:700;font-size:10px;background:#f5f3ec;white-space:nowrap}
   table.sc td.out{background:#efece3;font-weight:800}
-  table.sc tr.club td{background:var(--club);color:#6d6a60;font-size:11px;height:20px}
+  table.sc tr.club td{background:var(--club);color:#6d6a60;font-size:9px;height:18px}
   table.sc tr.club td.row-label{background:#e9e6dc}
-  table.sc tr.par td{background:var(--par);font-weight:700;height:20px}
+  table.sc tr.par td{background:var(--par);font-weight:700;height:18px}
   table.sc tr.par td.row-label{background:var(--par)}
-  table.sc tr.stroke td{color:#888;font-size:10px;height:18px}
-  table.sc tr.pscore td.row-label{background:#0f5c34;color:#fff;font-weight:800}
-  table.sc tr.pscore td{background:#fff;height:30px;padding:1px}
+  table.sc tr.stroke td{color:#999;font-size:9px;height:16px}
+  table.sc tr.pscore td.row-label{background:#0f5c34;color:#fff;font-weight:800;font-size:11px}
+  table.sc tr.pscore td{background:#fff;height:30px;padding:0}
   table.sc tr.pscore td.p3{background:#cfe4f0}
   table.sc tr.pscore td.p5{background:#e0dcef}
   table.sc td.holewon{background:var(--win)!important}
-  table.sc tr.pts td.row-label{background:#e9e6dc;color:#0a3f24;font-weight:700;font-size:10px}
-  table.sc tr.pts td{background:#f5f3ec;color:#0a3f24;font-weight:700;font-size:11px;height:18px}
-  .sval{display:flex;align-items:center;justify-content:center;height:28px;font-size:14px;font-weight:700;position:relative;cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
+  table.sc tr.pts td.row-label{background:#e9e6dc;color:#0a3f24;font-weight:700;font-size:9px}
+  table.sc tr.pts td{background:#f5f3ec;color:#0a3f24;font-weight:700;font-size:10px;height:15px}
+  .sval{display:flex;align-items:center;justify-content:center;height:30px;font-size:15px;font-weight:700;position:relative;cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
   .sval.empty{color:#cfccc0;font-weight:400}
   .sval .num{position:relative;z-index:2}
-  .sval .ring{position:absolute;inset:3px;z-index:1;pointer-events:none}
+  .sval .ring{position:absolute;inset:3px 18%;z-index:1;pointer-events:none}
   .sval.birdie .ring{border:2px solid #0f5c34;border-radius:50%}
   .sval.eagle .ring{border:2px solid var(--gold);border-radius:50%}
   .sval.eagle .ring::after{content:"";position:absolute;inset:-3px;border:2px solid var(--gold);border-radius:50%}
@@ -92,7 +89,7 @@
   .sval .rs{position:absolute;top:0;right:2px;font-size:8px;line-height:1;color:var(--clay);z-index:2;letter-spacing:-1px}
   .sval input{width:100%;height:28px;border:2px solid var(--green);border-radius:4px;text-align:center;font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:0;outline:none;background:#fff;-moz-appearance:textfield}
   .sval input::-webkit-outer-spin-button,.sval input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .hint{text-align:center;font-size:11px;color:var(--dim);padding:8px;background:#eef2ee;border:1px solid var(--hair);border-top:none;border-radius:0 0 10px 10px}
+  .hint{text-align:center;font-size:11px;color:var(--dim);padding:8px;background:#eef2ee;border:1px solid var(--hair);border-radius:0 0 10px 10px;margin-top:-10px}
   .hint .sw{color:var(--green);font-weight:700}
   /* leaderboard */
   .lb{margin-top:14px}
@@ -164,15 +161,12 @@
     </div>
     <div class="finalbanner" id="finalBanner" hidden>Round finalised &amp; saved</div>
 
-    <div class="tabs">
+    <div class="tabs" id="tabs" hidden>
       <button class="on" id="tabF" data-i="0">Front 9 · OUT</button>
       <button id="tabB" data-i="1">Back 9 · IN</button>
     </div>
-    <div class="slides" id="slides">
-      <div class="slide"><div class="gridwrap"><table class="sc" id="gridF"></table></div></div>
-      <div class="slide"><div class="gridwrap"><table class="sc" id="gridB"></table></div></div>
-    </div>
-    <div class="hint" id="hint">Tap a cell to score · <span class="sw">swipe for the other nine</span></div>
+    <div id="gridArea"></div>
+    <div class="hint" id="hint">Tap a cell to score</div>
 
     <div class="lb card">
       <h2>Leaderboard</h2>
@@ -388,6 +382,7 @@ function showScore(){
   document.getElementById('scCourse').textContent=c.name;
   document.getElementById('scDate').textContent=fmtDate(roundDate)+' · '+slots.length+' players · '+(c.tee||'')+(c.tee?' · ':'')+'Par '+c.par;
   document.getElementById('finalBanner').hidden=!isFinal;
+  backNineTabbed=false;tabF.classList.add('on');tabB.classList.remove('on');
   buildGrids();renderLB();
 }
 function cellClass(i,h){
@@ -399,6 +394,7 @@ function cellClass(i,h){
 function nineHTML(from,to,label){
   const S=seg(from,to);
   const tint=h=>h.par===3?' p3':h.par===5?' p5':'';
+  let cols=`<colgroup><col class="lbl">${S.map(()=>'<col>').join('')}<col class="sum"></colgroup>`;
   let head=`<thead><tr><th class="row-label">Hole</th>${S.map(h=>`<th class="${tint(h).trim()}">${h.n}</th>`).join('')}<th class="out">${label}</th></tr></thead>`;
   let dist=`<tr class="club"><td class="row-label">${esc(COURSES[courseKey].tee||'Dist')}</td>${S.map(h=>`<td>${h.d}</td>`).join('')}<td class="out">${S.reduce((s,h)=>s+h.d,0)}</td></tr>`;
   let par=`<tr class="par"><td class="row-label">Par</td>${S.map(h=>`<td>${h.par}</td>`).join('')}<td class="out">${S.reduce((s,h)=>s+h.par,0)}</td></tr>`;
@@ -415,17 +411,26 @@ function nineHTML(from,to,label){
     const ptrow=`<tr class="pts"><td class="row-label">${esc(firstName(s.name))} pts</td>${ptcells}<td class="out">${stablefordTotal(i,from,to)||''}</td></tr>`;
     return prow+ptrow;
   }).join('');
-  return head+'<tbody>'+dist+par+si+body+'</tbody>';
+  return cols+head+'<tbody>'+dist+par+si+body+'</tbody>';
 }
 function firstName(n){return String(n||'').split(' ')[0];}
+let backNineTabbed=false;   // 3-4 players: show one nine per tab
 function buildGrids(){
-  document.getElementById('gridF').innerHTML=nineHTML(1,9,'OUT');
-  document.getElementById('gridB').innerHTML=nineHTML(10,18,'IN');
-  if(!isFinal){
-    document.querySelectorAll('.sval').forEach(el=>{
-      el.onclick=()=>editCell(el);
-    });
+  const area=document.getElementById('gridArea');
+  const tabs=document.getElementById('tabs');
+  if(slots.length<=2){
+    // 2 players: whole card, both nines stacked, no tabs
+    tabs.hidden=true;
+    area.innerHTML=`<table class="sc">${nineHTML(1,9,'OUT')}</table><table class="sc">${nineHTML(10,18,'IN')}</table>`;
+    document.getElementById('hint').textContent='Tap a cell to score';
+  }else{
+    // 3-4 players: one nine per tab
+    tabs.hidden=false;
+    const nine=backNineTabbed?nineHTML(10,18,'IN'):nineHTML(1,9,'OUT');
+    area.innerHTML=`<table class="sc">${nine}</table>`;
+    document.getElementById('hint').innerHTML='Tap a cell to score · <span class="sw">'+(backNineTabbed?'swipe back for the Front 9':'swipe for the Back 9')+'</span>';
   }
+  if(!isFinal){document.querySelectorAll('.sval').forEach(el=>el.onclick=()=>editCell(el));}
 }
 function editCell(el){
   if(isFinal)return;if(el.querySelector('input'))return;
@@ -457,13 +462,10 @@ function renderLB(){
   }).join('');
   document.getElementById('lbTable').innerHTML=html;
 }
-/* tabs / swipe */
-const slidesEl=document.getElementById('slides');
+/* tabs (only used for 3-4 players) */
 const tabF=document.getElementById('tabF'),tabB=document.getElementById('tabB');
-function setTab(i){tabF.classList.toggle('on',i===0);tabB.classList.toggle('on',i===1);}
-tabF.onclick=()=>{slidesEl.scrollTo({left:0,behavior:'smooth'});setTab(0);};
-tabB.onclick=()=>{slidesEl.scrollTo({left:slidesEl.clientWidth,behavior:'smooth'});setTab(1);};
-slidesEl.addEventListener('scroll',()=>{setTab(Math.round(slidesEl.scrollLeft/slidesEl.clientWidth));},{passive:true});
+tabF.onclick=()=>{backNineTabbed=false;tabF.classList.add('on');tabB.classList.remove('on');buildGrids();};
+tabB.onclick=()=>{backNineTabbed=true;tabB.classList.add('on');tabF.classList.remove('on');buildGrids();};
 
 /* ---------- persistence ---------- */
 function persistLocal(){try{localStorage.setItem('casual:current',JSON.stringify({courseKey,hcMode,slots,scores,roundId,roundDate,isFinal}));}catch(e){}}
