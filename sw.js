@@ -1,7 +1,7 @@
 /* Service worker — auto-updating cache for SA Golf Scorecard
    Bump CACHE_VERSION (or APP_VERSION in index.html) whenever you deploy
    changes so clients pick them up automatically. */
-const CACHE_VERSION = "2.25.0";
+const CACHE_VERSION = "2.26.0";
 const CACHE_NAME = "golf-scorecard-" + CACHE_VERSION;
 
 // Files to pre-cache for offline use
@@ -13,6 +13,7 @@ const ASSETS = [
   "./courses.html",
   "./stats.html",
   "./casual.html",
+  "./players.html",
   "./course-bg.jpg",
   "./config.js",
   "./golf-icon.png"

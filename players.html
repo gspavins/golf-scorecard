@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Players</title>
+<link rel="icon" type="image/png" href="golf-icon.png">
+<link rel="apple-touch-icon" href="golf-icon.png">
+<meta name="theme-color" content="#293234">
+<style>
+  :root{--ink:#293234;--card:#f4f7f4;--line:#c3ccc3;--hair:#d3ddd3;--gun:#293234;--gun-dk:#1e2627;--pastel:#c5dac5;--pastel-soft:#dceadc;--pastel-deep:#7fa87f;--dim:#6f7a76;--win:#d8ecd8;--gav:#293234;--phil:#7fa87f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#dfe6df;color:var(--ink);min-height:100vh;padding-bottom:30px}
+  .wrap{max-width:620px;margin:0 auto;min-height:100vh}
+  header{background:var(--gun);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+  header .back{font:inherit;font-size:20px;font-weight:700;color:var(--pastel);text-decoration:none;line-height:1;background:none;border:none;cursor:pointer}
+  header h1{font-family:Georgia,serif;font-size:19px;flex:1}
+  .pad{padding:14px}
+  /* roster list */
+  .prow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+  .prow .av{width:40px;height:40px;flex:0 0 auto;border-radius:50%;background:var(--pastel-deep);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}
+  .prow .av.gav{background:var(--gun)}.prow .av.phil{background:var(--phil)}
+  .prow .m{flex:1;min-width:0}
+  .prow .nm{font-family:Georgia,serif;font-weight:700;font-size:17px}
+  .prow .sub{font-size:11px;color:var(--dim);margin-top:2px}
+  .prow .ar{color:var(--pastel-deep);font-size:20px}
+  /* detail */
+  .phead{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px;margin-bottom:12px;text-align:center}
+  .phead .av{width:56px;height:56px;border-radius:50%;background:var(--pastel-deep);color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:Georgia,serif}
+  .phead .av.gav{background:var(--gun)}.phead .av.phil{background:var(--phil)}
+  .phead .nm{font-family:Georgia,serif;font-size:20px;font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .stat{background:#fff;border:1px solid var(--hair);border-radius:9px;padding:8px 4px}
+  .stat .n{font-size:20px;font-weight:800;color:var(--gun-dk)}
+  .stat .l{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+  .sechead{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 2px 8px}
+  .rrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:11px 12px;margin-bottom:8px}
+  .rrow .m{flex:1;min-width:0}
+  .rrow .d{font-weight:800;font-size:13px}
+  .rrow .c{font-size:11px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rrow .badge{font-size:8px;font-weight:800;border-radius:9px;padding:1px 6px;margin-left:6px;vertical-align:middle;color:#fff}
+  .rrow .badge.gp{background:var(--gun)}.rrow .badge.cas{background:var(--pastel-deep)}
+  .rrow .sc{text-align:right;flex:0 0 auto}
+  .rrow .sc .g{font-size:18px;font-weight:800;color:var(--gun-dk)}
+  .rrow .sc .np{font-size:10px;color:var(--dim)}
+  .empty{text-align:center;color:var(--dim);padding:40px 20px;font-size:14px}
+  .loading{text-align:center;color:var(--dim);padding:40px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="back" id="backBtn">&larr;</button>
+    <h1 id="hTitle">Players</h1>
+  </header>
+  <div class="pad" id="view"><div class="loading">Loading…</div></div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb=null;
+let ROSTER=[], HOLEIDX={}, COURSENAME={};  // course_id -> [{hole,par,si}], course_id->name
+let CASUAL=[], GPGAMES={};                   // casual rounds; gav/phil games keyed by game_id
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDate(iso){if(!iso)return'';const[y,m,d]=String(iso).split('T')[0].split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${+d} ${mo[+m-1]} ${y}`;}
+function initials(n){const p=String(n||'').trim().split(/\s+/);return ((p[0]||'')[0]||'?').toUpperCase()+((p[1]||'')[0]||'').toUpperCase();}
+function strokesOnHole(hc,si){let s=0;if(hc>=si)s++;if(hc>=si+18)s++;if(hc>=si+36)s++;return s;}
+
+async function fetchAll(table,cols){
+  const out=[];let from=0;const page=1000;
+  for(let i=0;i<30;i++){
+    const {data,error}=await sb.from(table).select(cols).range(from,from+page-1);
+    if(error)throw error;if(!data||!data.length)break;out.push(...data);if(data.length<page)break;from+=page;
+  }
+  return out;
+}
+
+// compute gross/net/points for a set of {holeN:strokes} on a course, given course handicap
+function scoreRound(scoreMap,courseId,chap){
+  const holes=HOLEIDX[courseId]||[];
+  const byHole={};holes.forEach(h=>byHole[h.hole]=h);
+  let gross=0,net=0,pts=0,played=0;
+  Object.keys(scoreMap).forEach(hn=>{
+    const v=scoreMap[hn];if(v==null)return;const h=byHole[hn];if(!h)return;
+    played++;const rec=strokesOnHole(chap,h.si);const cap=h.par+rec+2;const sv=Math.min(v,cap);
+    gross+=sv;net+=(sv-rec);pts+=Math.max(0,2-((sv-rec)-h.par));
+  });
+  return {gross,net,pts,played};
+}
+
+async function load(){
+  if(typeof SUPABASE_URL==='undefined'||!SUPABASE_URL||!window.supabase){
+    document.getElementById('view').innerHTML='<div class="empty">Players need Supabase — not configured.</div>';return;
+  }
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  try{
+    // roster
+    let r=await sb.from('players').select('id,name').order('name');
+    ROSTER=r.data||[];
+    if(!ROSTER.length)ROSTER=[{id:'gav',name:'Gav'},{id:'phil',name:'Phil'}];
+    // course hole index (for scoring)
+    const holes=await fetchAll('course_holes','course_id,hole,par,stroke_index');
+    holes.forEach(h=>{(HOLEIDX[h.course_id]||(HOLEIDX[h.course_id]=[])).push({hole:h.hole,par:h.par,si:h.stroke_index});});
+    const courses=await fetchAll('courses','id,name');courses.forEach(c=>COURSENAME[c.id]=c.name);
+    // casual rounds
+    const cr=await fetchAll('casual_rounds','*');
+    CASUAL=cr.filter(x=>x.final);
+    // gav v phil games (scores table) — group by game_id
+    const sc=await fetchAll('scores','game_id,player,hole,strokes,course,hcap_gav,hcap_phil,game_date,final');
+    sc.forEach(row=>{
+      const g=GPGAMES[row.game_id]||(GPGAMES[row.game_id]={id:row.game_id,meta:null,gav:{},phil:{}});
+      if(row.player==='__meta')g.meta=row;
+      else if(row.strokes!=null&&(row.player==='gav'||row.player==='phil'))g[row.player][row.hole]=row.strokes;
+    });
+    renderRoster();
+  }catch(e){console.error(e);document.getElementById('view').innerHTML='<div class="empty">Couldn’t load players. '+esc(e.message||'')+'</div>';}
+}
+
+// gather every round a roster player appears in
+function roundsFor(pid){
+  const rounds=[];
+  // casual
+  CASUAL.forEach(r=>{
+    const pl=r.players||[];
+    const idx=pl.findIndex(p=>p.id===pid);
+    if(idx<0)return;
+    const sm=(r.scores&&r.scores[idx])||{};
+    if(!Object.keys(sm).length)return;
+    const chap=pl[idx].hcap!=null?pl[idx].hcap:0;
+    const s=scoreRound(sm,r.course_id,chap);
+    rounds.push({kind:'cas',date:r.round_date,course:r.course_name||COURSENAME[r.course_id]||'',...s,chap});
+  });
+  // gav v phil (only gav/phil ids)
+  if(pid==='gav'||pid==='phil'){
+    Object.values(GPGAMES).forEach(g=>{
+      if(!g.meta||!g.meta.final)return;
+      const sm=g[pid];if(!sm||!Object.keys(sm).length)return;
+      const chap=(pid==='gav'?g.meta.hcap_gav:g.meta.hcap_phil)||0;
+      const s=scoreRound(sm,g.meta.course,chap);
+      rounds.push({kind:'gp',date:g.meta.game_date,course:COURSENAME[g.meta.course]||g.meta.course||'',...s,chap});
+    });
+  }
+  rounds.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  return rounds;
+}
+
+function renderRoster(){
+  document.getElementById('hTitle').textContent='Players';
+  const box=document.getElementById('view');
+  // count rounds per player for subtitle
+  const rows=ROSTER.map(p=>{const n=roundsFor(p.id).length;return {p,n};}).filter(x=>x.n>0 || x.p.id==='gav' || x.p.id==='phil');
+  rows.sort((a,b)=>b.n-a.n || a.p.name.localeCompare(b.p.name));
+  if(!rows.length){box.innerHTML='<div class="empty">No players yet. Start a casual round to add players.</div>';return;}
+  box.innerHTML=rows.map(({p,n})=>{
+    const cls=p.id==='gav'?'gav':p.id==='phil'?'phil':'';
+    return `<div class="prow" data-id="${p.id}">
+      <div class="av ${cls}">${initials(p.name)}</div>
+      <div class="m"><div class="nm">${esc(p.name)}</div><div class="sub">${n} round${n!==1?'s':''} recorded</div></div>
+      <div class="ar">&rsaquo;</div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.prow').forEach(el=>el.onclick=()=>renderPlayer(el.dataset.id));
+}
+
+function renderPlayer(pid){
+  const p=ROSTER.find(x=>x.id===pid)||{id:pid,name:pid};
+  const rounds=roundsFor(pid);
+  document.getElementById('hTitle').textContent=p.name;
+  const cls=pid==='gav'?'gav':pid==='phil'?'phil':'';
+  const played=rounds.length;
+  const avgG=played?Math.round(rounds.reduce((s,r)=>s+r.gross,0)/played):0;
+  const bestG=played?Math.min(...rounds.map(r=>r.gross)):0;
+  const bestPts=played?Math.max(...rounds.map(r=>r.pts)):0;
+  const box=document.getElementById('view');
+  box.innerHTML=`
+    <div class="phead">
+      <div class="av ${cls}">${initials(p.name)}</div>
+      <div class="nm">${esc(p.name)}</div>
+      <div class="stats">
+        <div class="stat"><div class="n">${played}</div><div class="l">Rounds</div></div>
+        <div class="stat"><div class="n">${avgG||'–'}</div><div class="l">Avg gross</div></div>
+        <div class="stat"><div class="n">${bestG||'–'}</div><div class="l">Best</div></div>
+        <div class="stat"><div class="n">${bestPts||'–'}</div><div class="l">Best pts</div></div>
+      </div>
+    </div>
+    <div class="sechead">All rounds</div>
+    ${played?rounds.map(r=>`
+      <div class="rrow">
+        <div class="m"><div class="d">${fmtDate(r.date)}<span class="badge ${r.kind==='gp'?'gp':'cas'}">${r.kind==='gp'?'GAV v PHIL':'CASUAL'}</span></div>
+          <div class="c">${esc(r.course)} · ${r.played}/18 holes · CH ${r.chap}</div></div>
+        <div class="sc"><div class="g">${r.gross}</div><div class="np">net ${r.net} · ${r.pts} pts</div></div>
+      </div>`).join(''):'<div class="empty">No completed rounds yet.</div>'}
+  `;
+}
+
+document.getElementById('backBtn').onclick=()=>{
+  if(document.getElementById('hTitle').textContent!=='Players'){renderRoster();}
+  else location.href='index.html';
+};
+load();
+</script>
+</body>
+</html>
