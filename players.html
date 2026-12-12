@@ -58,9 +58,11 @@
 </div>
 
 <script src="config.js"></script>
+<script src="courses-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let sb=null;
+const CRS=(typeof COURSES!=='undefined')?COURSES:{};   // shared course data (par & SI per hole), keyed by slug
 let ROSTER=[], HOLEIDX={}, COURSENAME={};  // course_id -> [{hole,par,si}], course_id->name
 let CASUAL=[], GPGAMES={};                   // casual rounds; gav/phil games keyed by game_id
 
@@ -78,17 +80,32 @@ async function fetchAll(table,cols){
   return out;
 }
 
+// Build a {holeNumber -> {par,si}} map for a course, preferring the shared
+// COURSES data (same source the scorecard scores from), then Supabase course_holes.
+function holeIndexFor(courseId){
+  const byHole={};
+  const c=CRS[courseId];
+  if(c&&c.holes&&c.holes.length){c.holes.forEach(h=>byHole[h.n]={par:h.par,si:h.si});return byHole;}
+  (HOLEIDX[courseId]||[]).forEach(h=>byHole[h.hole]={par:h.par,si:h.si});
+  return byHole;
+}
+
 // compute gross/net/points for a set of {holeN:strokes} on a course, given course handicap
+// If no hole index is available, still return raw gross + hole count so the
+// round shows (net/points need stroke indexes, so they're flagged unavailable).
 function scoreRound(scoreMap,courseId,chap){
-  const holes=HOLEIDX[courseId]||[];
-  const byHole={};holes.forEach(h=>byHole[h.hole]=h);
-  let gross=0,net=0,pts=0,played=0;
+  const byHole=holeIndexFor(courseId);
+  const haveIdx=Object.keys(byHole).length>0;
+  let gross=0,net=0,pts=0,played=0,entries=0;
   Object.keys(scoreMap).forEach(hn=>{
-    const v=scoreMap[hn];if(v==null)return;const h=byHole[hn];if(!h)return;
+    const v=scoreMap[hn];if(v==null)return;
+    entries++;
+    const h=byHole[hn];
+    if(!h){gross+=v;played++;return;}        // no index for this hole → count raw stroke
     played++;const rec=strokesOnHole(chap,h.si);const cap=h.par+rec+2;const sv=Math.min(v,cap);
     gross+=sv;net+=(sv-rec);pts+=Math.max(0,2-((sv-rec)-h.par));
   });
-  return {gross,net,pts,played};
+  return {gross,net,pts,played,entries,haveIdx};
 }
 
 async function load(){
@@ -131,7 +148,7 @@ function roundsFor(pid){
     if(!Object.keys(sm).length)return;
     const chap=pl[idx].hcap!=null?pl[idx].hcap:0;
     const s=scoreRound(sm,r.course_id,chap);
-    if(!s.played)return;
+    if(!s.entries)return;
     rounds.push({kind:'cas',date:r.round_date,course:r.course_name||COURSENAME[r.course_id]||'',...s,chap});
   });
   // gav v phil (only gav/phil ids)
@@ -141,7 +158,7 @@ function roundsFor(pid){
       const sm=g[pid];if(!sm||!Object.keys(sm).length)return;
       const chap=(pid==='gav'?g.meta.hcap_gav:g.meta.hcap_phil)||0;
       const s=scoreRound(sm,g.meta.course,chap);
-      if(!s.played)return;
+      if(!s.entries)return;
       rounds.push({kind:'gp',date:g.meta.game_date,course:COURSENAME[g.meta.course]||g.meta.course||'',...s,chap});
     });
   }
@@ -175,7 +192,8 @@ function renderPlayer(pid){
   const played=rounds.length;
   const avgG=played?Math.round(rounds.reduce((s,r)=>s+r.gross,0)/played):0;
   const bestG=played?Math.min(...rounds.map(r=>r.gross)):0;
-  const bestPts=played?Math.max(...rounds.map(r=>r.pts)):0;
+  const ptRounds=rounds.filter(r=>r.haveIdx);
+  const bestPts=ptRounds.length?Math.max(...ptRounds.map(r=>r.pts)):0;
   const box=document.getElementById('view');
   box.innerHTML=`
     <div class="phead">
@@ -193,7 +211,7 @@ function renderPlayer(pid){
       <div class="rrow">
         <div class="m"><div class="d">${fmtDate(r.date)}<span class="badge ${r.kind==='gp'?'gp':'cas'}">${r.kind==='gp'?'GAV v PHIL':'CASUAL'}</span></div>
           <div class="c">${esc(r.course)} · ${r.played}/18 holes · CH ${r.chap}</div></div>
-        <div class="sc"><div class="g">${r.gross}</div><div class="np">net ${r.net} · ${r.pts} pts</div></div>
+        <div class="sc"><div class="g">${r.gross}</div><div class="np">${r.haveIdx?('net '+r.net+' · '+r.pts+' pts'):'net — · — pts'}</div></div>
       </div>`).join(''):'<div class="empty">No completed rounds yet.</div>'}
   `;
 }
