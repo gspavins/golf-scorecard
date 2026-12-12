@@ -131,6 +131,7 @@ function roundsFor(pid){
     if(!Object.keys(sm).length)return;
     const chap=pl[idx].hcap!=null?pl[idx].hcap:0;
     const s=scoreRound(sm,r.course_id,chap);
+    if(!s.played)return;
     rounds.push({kind:'cas',date:r.round_date,course:r.course_name||COURSENAME[r.course_id]||'',...s,chap});
   });
   // gav v phil (only gav/phil ids)
@@ -140,6 +141,7 @@ function roundsFor(pid){
       const sm=g[pid];if(!sm||!Object.keys(sm).length)return;
       const chap=(pid==='gav'?g.meta.hcap_gav:g.meta.hcap_phil)||0;
       const s=scoreRound(sm,g.meta.course,chap);
+      if(!s.played)return;
       rounds.push({kind:'gp',date:g.meta.game_date,course:COURSENAME[g.meta.course]||g.meta.course||'',...s,chap});
     });
   }
