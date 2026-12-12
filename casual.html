@@ -36,7 +36,7 @@
   .prow .num{width:22px;height:22px;flex:0 0 auto;border-radius:50%;background:var(--pastel-deep);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
   .prow .pick{flex:1;min-width:0}
   .prow .pickbtn{width:100%;font:inherit;font-size:15px;font-weight:700;border:1px solid var(--hair);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .prow .pickbtn.empty{color:var(--dim);font-weight:400}
+  .prow .pickbtn.blank{color:var(--dim);font-weight:400}
   .prow input.hc{width:62px;font:inherit;font-size:15px;font-weight:700;text-align:center;border:1px solid var(--hair);border-radius:8px;padding:9px 4px;background:#fff;color:var(--ink);-moz-appearance:textfield}
   .prow input.hc::-webkit-outer-spin-button,.prow input.hc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .prow .hclbl{font-size:9px;color:var(--dim);font-weight:800;width:40px;text-align:center;line-height:1.2}
@@ -71,16 +71,16 @@
   table.sc tr.par td.row-label{background:var(--par)}
   table.sc tr.stroke td{color:#999;font-size:9px;height:16px}
   table.sc tr.pscore td.row-label{background:#0f5c34;color:#fff;font-weight:800;font-size:11px}
-  table.sc tr.pscore td{background:#fff;height:30px;padding:0}
+  table.sc tr.pscore td{background:#fff;height:34px;padding:0;vertical-align:middle;line-height:0}
   table.sc tr.pscore td.p3{background:#cfe4f0}
   table.sc tr.pscore td.p5{background:#e0dcef}
   table.sc td.holewon{background:var(--win)!important}
   table.sc tr.pts td.row-label{background:#e9e6dc;color:#0a3f24;font-weight:700;font-size:9px}
   table.sc tr.pts td{background:#f5f3ec;color:#0a3f24;font-weight:700;font-size:10px;height:15px}
-  .sval{display:flex;align-items:center;justify-content:center;height:30px;font-size:15px;font-weight:700;position:relative;cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
-  .sval.empty{color:#cfccc0;font-weight:400}
+  .sval{display:inline-block;width:100%;height:34px;line-height:34px;text-align:center;font-size:15px;font-weight:700;position:relative;cursor:pointer;border-radius:4px;overflow:hidden;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+  .sval.blank{color:#cfccc0;font-weight:400}
   .sval .num{position:relative;z-index:2}
-  .sval .ring{position:absolute;inset:3px 18%;z-index:1;pointer-events:none}
+  .sval .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;z-index:1;pointer-events:none}
   .sval.birdie .ring{border:2px solid #0f5c34;border-radius:50%}
   .sval.eagle .ring{border:2px solid var(--gold);border-radius:50%}
   .sval.eagle .ring::after{content:"";position:absolute;inset:-3px;border:2px solid var(--gold);border-radius:50%}
@@ -146,7 +146,7 @@
         <button id="modeHcap" class="on">Course handicap</button>
         <button id="modeIndex">Handicap index</button>
       </div>
-      <h2 style="margin-top:4px">Players (2–4)</h2>
+      <h2 style="margin-top:4px">Players (1–4)</h2>
       <div id="playerRows"></div>
       <button class="addp" id="addPlayer">+ Add player</button>
     </div>
@@ -210,7 +210,7 @@ let COURSES={};                 // id -> {name,par,cr,slope,tee,holes:[{n,par,si
 let ROSTER=[];                  // [{id,name}]
 let courseKey=null;
 let hcMode='hcap';              // 'hcap' | 'index'
-let slots=[{id:null,name:'',val:0},{id:null,name:'',val:0}];   // val = hcap number OR index (per hcMode)
+let slots=[{id:null,name:'',val:0}];   // val = hcap number OR index (per hcMode)
 let scores=[];                  // scores[slotIdx][holeN]
 let roundId=null, roundDate=null, isFinal=false;
 let pickingSlot=null;           // which slot's player picker is open
@@ -265,10 +265,10 @@ function renderPlayers(){
   box.innerHTML=slots.map((s,i)=>`
     <div class="prow">
       <span class="num">${i+1}</span>
-      <div class="pick"><button class="pickbtn ${s.name?'':'empty'}" data-i="${i}">${s.name?esc(s.name):'Pick / add player'}</button></div>
+      <div class="pick"><button class="pickbtn ${s.name?'':'blank'}" data-i="${i}">${s.name?esc(s.name):'Pick / add player'}</button></div>
       <input class="hc" data-i="${i}" type="number" inputmode="decimal" step="${hcMode==='index'?'0.1':'1'}" min="0" max="54" value="${s.val}">
       <span class="hclbl">${lbl}</span>
-      ${slots.length>2?`<button class="del" data-i="${i}" title="Remove">&times;</button>`:''}
+      ${slots.length>1?`<button class="del" data-i="${i}" title="Remove">&times;</button>`:''}
     </div>`).join('');
   box.querySelectorAll('.pickbtn').forEach(b=>b.onclick=()=>openPlayerPicker(+b.dataset.i));
   box.querySelectorAll('input.hc').forEach(el=>el.oninput=e=>{slots[+e.target.dataset.i].val=Math.max(0,Math.min(54,parseFloat(e.target.value)||0));});
@@ -278,7 +278,7 @@ function renderPlayers(){
 }
 function checkStart(){
   const named=slots.filter(s=>s.name.trim()).length;
-  document.getElementById('startBtn').disabled=!(courseKey&&named>=2);
+  document.getElementById('startBtn').disabled=!(courseKey&&named>=1);
 }
 document.getElementById('addPlayer').onclick=()=>{if(slots.length<4){slots.push({id:null,name:'',val:0});renderPlayers();}};
 document.getElementById('modeHcap').onclick=()=>setMode('hcap');
@@ -380,13 +380,13 @@ function showScore(){
   document.getElementById('hTitle').textContent='Casual round';
   const c=COURSES[courseKey];
   document.getElementById('scCourse').textContent=c.name;
-  document.getElementById('scDate').textContent=fmtDate(roundDate)+' · '+slots.length+' players · '+(c.tee||'')+(c.tee?' · ':'')+'Par '+c.par;
+  document.getElementById('scDate').textContent=fmtDate(roundDate)+' · '+slots.length+(slots.length===1?' player · ':' players · ')+(c.tee||'')+(c.tee?' · ':'')+'Par '+c.par;
   document.getElementById('finalBanner').hidden=!isFinal;
   backNineTabbed=false;tabF.classList.add('on');tabB.classList.remove('on');
   buildGrids();renderLB();
 }
 function cellClass(i,h){
-  const v=scores[i][h.n];if(v==null)return 'empty';
+  const v=scores[i][h.n];if(v==null)return 'blank';
   if(v>maxScore(i,h))return 'capped';
   const d=shownScore(i,h)-h.par;
   return d<=-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':'dbl';
@@ -495,7 +495,7 @@ document.getElementById('finalBtn').onclick=async()=>{
 };
 document.getElementById('newBtn').onclick=()=>{
   localStorage.removeItem('casual:current');
-  slots=[{id:null,name:'',val:0},{id:null,name:'',val:0}];courseKey=null;scores=[];roundId=null;isFinal=false;hcMode='hcap';
+  slots=[{id:null,name:'',val:0}];courseKey=null;scores=[];roundId=null;isFinal=false;hcMode='hcap';
   document.getElementById('courseBtn').textContent='Choose a course…';
   document.getElementById('courseSub').textContent='';
   setMode('hcap');
