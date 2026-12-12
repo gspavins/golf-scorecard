@@ -55,6 +55,32 @@
   /* swipe tabs */
   .tabs{display:flex;background:#eef2ee;border:1px solid var(--hair);border-radius:10px 10px 0 0;border-bottom:none;overflow:hidden;margin-top:10px}
   .tabs[hidden]{display:none}
+  .viewtabs{display:flex;gap:6px;margin:4px 0 12px}
+  .viewtabs button{flex:1;font:inherit;font-weight:800;font-size:12px;letter-spacing:.03em;text-transform:uppercase;padding:9px;border-radius:9px;border:1px solid var(--hair);background:#fff;color:var(--dim);cursor:pointer}
+  .viewtabs button.on{background:var(--gun);color:var(--pastel);border-color:var(--gun)}
+  .toggle{display:flex;gap:6px;margin-bottom:12px}
+  .toggle button{flex:1;font:inherit;font-weight:700;font-size:11px;padding:7px;border-radius:7px;border:1px solid var(--hair);background:#fff;color:var(--dim);cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+  .toggle button.on{background:var(--gun);color:var(--pastel);border-color:var(--gun)}
+  .chartlegend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px;font-size:12px}
+  .chartlegend span{display:inline-flex;align-items:center;gap:5px}
+  .chartlegend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .statstable{width:100%;border-collapse:collapse;font-size:13px}
+  .statstable th,.statstable td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--hair)}
+  .statstable th{font-size:10px;text-transform:uppercase;color:var(--dim);letter-spacing:.03em}
+  .statstable td.nm,.statstable th.nm{text-align:left;font-weight:700;font-family:Georgia,serif}
+  .gridwrap2{overflow-x:auto}
+  .skinbar{text-align:center;padding:4px 0 8px}
+  .skinbar label{font-weight:700;font-size:14px;color:var(--gun-dk)}
+  .skinbar input{width:84px;font:inherit;font-weight:700;font-size:16px;text-align:center;border:1px solid var(--hair);border-radius:7px;padding:6px;margin-left:4px}
+  .skinsum{display:flex;flex-wrap:wrap;gap:8px}
+  .skinsum .sk{flex:1;min-width:120px;background:#fff;border:1px solid var(--hair);border-radius:10px;padding:10px;text-align:center}
+  .skinsum .sk.win{background:var(--pastel-soft);border-color:var(--pastel-deep)}
+  .skinsum .sk .nm{font-family:Georgia,serif;font-weight:700;font-size:15px;color:var(--gun-dk)}
+  .skinsum .sk .h{font-size:11px;color:var(--dim);margin-top:2px}
+  .skinsum .sk .amt{font-size:22px;font-weight:800;margin-top:4px;color:var(--gun-dk)}
+  .skinnote{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .statstable td.skwin{background:var(--win);font-weight:800;color:#0f5c34}
+  .statstable td.carry{color:var(--dim);font-style:italic}
   .tabs button{flex:1;background:none;border:none;font:inherit;font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:11px;cursor:pointer;border-bottom:3px solid transparent}
   .tabs button.on{color:var(--green-dk);border-bottom-color:var(--green)}
   /* the grid — Gav v Phil styling, fit-to-width (no horizontal scroll) */
@@ -162,16 +188,56 @@
     </div>
     <div class="finalbanner" id="finalBanner" hidden>Round finalised &amp; saved</div>
 
-    <div class="tabs" id="tabs" hidden>
-      <button class="on" id="tabF" data-i="0">Front 9 · OUT</button>
-      <button id="tabB" data-i="1">Back 9 · IN</button>
+    <!-- top-level view switcher -->
+    <div class="viewtabs">
+      <button class="on" data-v="card" id="vCard">Scorecard</button>
+      <button data-v="stats" id="vStats">Statistics</button>
+      <button data-v="skins" id="vSkins">Skins</button>
     </div>
-    <div id="gridArea"></div>
-    <div class="hint" id="hint">Tap a cell to score</div>
 
-    <div class="lb card">
-      <h2>Leaderboard</h2>
-      <table id="lbTable"></table>
+    <!-- SCORECARD view -->
+    <div id="view-card">
+      <div class="tabs" id="tabs" hidden>
+        <button class="on" id="tabF" data-i="0">Front 9 · OUT</button>
+        <button id="tabB" data-i="1">Back 9 · IN</button>
+      </div>
+      <div id="gridArea"></div>
+      <div class="hint" id="hint">Tap a cell to score</div>
+      <div class="lb card">
+        <h2>Leaderboard</h2>
+        <table id="lbTable"></table>
+      </div>
+    </div>
+
+    <!-- STATISTICS view -->
+    <div id="view-stats" hidden>
+      <div class="card">
+        <h2>Cumulative score</h2>
+        <div class="toggle" id="statToggle">
+          <button data-m="gross" class="on">Gross</button>
+          <button data-m="topar">To par</button>
+          <button data-m="points">Points</button>
+        </div>
+        <div style="position:relative;height:240px"><canvas id="statChart"></canvas></div>
+        <div class="chartlegend" id="statLegend"></div>
+      </div>
+      <div class="card">
+        <h2>Per-player breakdown</h2>
+        <table id="statTable" class="statstable"></table>
+      </div>
+    </div>
+
+    <!-- SKINS view -->
+    <div id="view-skins" hidden>
+      <div class="card">
+        <div class="skinbar"><label>Skin per hole: <span>R</span><input type="number" id="skinAmt" min="0" step="5" inputmode="numeric" value="10"></label></div>
+        <div class="skinsum" id="skinSum"></div>
+        <div class="skinnote">Lowest <b>gross</b> wins the hole. Tied holes carry over to the next. Skins are tracked here only — nothing posts to the spend tracker.</div>
+      </div>
+      <div class="card">
+        <h2>Hole by hole</h2>
+        <div class="gridwrap2"><table id="skinTable" class="statstable"></table></div>
+      </div>
     </div>
 
     <div class="actions">
@@ -204,6 +270,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let sb=null;
@@ -384,6 +451,7 @@ function showScore(){
   document.getElementById('scDate').textContent=fmtDate(roundDate)+' · '+slots.length+(slots.length===1?' player · ':' players · ')+(c.tee||'')+(c.tee?' · ':'')+'Par '+c.par;
   document.getElementById('finalBanner').hidden=!isFinal;
   backNineTabbed=false;tabF.classList.add('on');tabB.classList.remove('on');
+  setView('card');
   buildGrids();renderLB();
 }
 function cellClass(i,h){
@@ -468,6 +536,103 @@ const tabF=document.getElementById('tabF'),tabB=document.getElementById('tabB');
 tabF.onclick=()=>{backNineTabbed=false;tabF.classList.add('on');tabB.classList.remove('on');buildGrids();};
 tabB.onclick=()=>{backNineTabbed=true;tabB.classList.add('on');tabF.classList.remove('on');buildGrids();};
 
+/* ---------- view switching: Scorecard / Statistics / Skins ---------- */
+const PCOLORS=['#293234','#7fa87f','#b8912f','#4a7fb5'];  // up to 4 players
+let curView='card';
+function setView(v){
+  curView=v;
+  ['card','stats','skins'].forEach(x=>{
+    document.getElementById('view-'+x).hidden=(x!==v);
+    document.getElementById('v'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('on',x===v);
+  });
+  if(v==='stats')renderStats();
+  if(v==='skins')renderSkins();
+}
+document.getElementById('vCard').onclick=()=>setView('card');
+document.getElementById('vStats').onclick=()=>setView('stats');
+document.getElementById('vSkins').onclick=()=>setView('skins');
+
+/* ---- Statistics ---- */
+let statChart=null, statMode='gross';
+document.querySelectorAll('#statToggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#statToggle button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');statMode=b.dataset.m;drawStatChart();
+});
+function drawStatChart(){
+  const ctx=document.getElementById('statChart');if(!ctx||!window.Chart)return;
+  if(statChart)statChart.destroy();
+  const H=HOLES();
+  const labels=H.map(h=>h.n);
+  const datasets=slots.map((s,i)=>{
+    let cum=0;const data=H.map(h=>{
+      const v=scores[i][h.n];
+      if(v==null)return null;
+      const sv=Math.min(v,maxScore(i,h));
+      if(statMode==='gross')cum+=sv;
+      else if(statMode==='topar')cum+=(sv-h.par);
+      else cum+=stablefordHole(i,h);
+      return cum;
+    });
+    return {label:s.name,data,borderColor:PCOLORS[i%4],backgroundColor:PCOLORS[i%4],tension:.3,spanGaps:true,pointRadius:2};
+  });
+  statChart=new Chart(ctx,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:10}}}}}});
+  document.getElementById('statLegend').innerHTML=slots.map((s,i)=>`<span><i style="background:${PCOLORS[i%4]}"></i>${esc(s.name)}</span>`).join('');
+}
+function renderStats(){
+  drawStatChart();
+  // per-player breakdown: eagles/birdies/pars/bogeys/others + gross/net/pts
+  const H=HOLES();
+  let head=`<tr><th class="nm">Player</th><th>Eag</th><th>Bird</th><th>Par</th><th>Bog</th><th>+2+</th><th>Gross</th><th>Net</th><th>Pts</th></tr>`;
+  let body=slots.map((s,i)=>{
+    let eag=0,bir=0,par=0,bog=0,wor=0,gross=0,net=0,pts=0;
+    H.forEach(h=>{const v=scores[i][h.n];if(v==null)return;const sv=Math.min(v,maxScore(i,h));const d=sv-h.par;
+      if(d<=-2)eag++;else if(d===-1)bir++;else if(d===0)par++;else if(d===1)bog++;else wor++;
+      gross+=sv;net+=(sv-strokesOnHole(chOf(i),h.si));pts+=stablefordHole(i,h);});
+    return `<tr><td class="nm">${esc(s.name)}</td><td>${eag||''}</td><td>${bir||''}</td><td>${par||''}</td><td>${bog||''}</td><td>${wor||''}</td><td>${gross||'–'}</td><td>${net||'–'}</td><td>${pts||'–'}</td></tr>`;
+  }).join('');
+  document.getElementById('statTable').innerHTML=head+body;
+}
+
+/* ---- Skins (compute only, no spend posting) ---- */
+function computeSkins(){
+  const amt=Math.max(0,+(document.getElementById('skinAmt').value)||0);
+  const H=HOLES();
+  const res=slots.map(()=>({holes:0,value:0}));
+  const perHole=[];
+  let carry=0;
+  H.forEach(h=>{
+    const vals=slots.map((s,i)=>{const v=scores[i][h.n];return v==null?null:Math.min(v,maxScore(i,h));});
+    const played=vals.filter(v=>v!=null);
+    let winner=-1;
+    if(played.length===slots.length && slots.length>1){
+      const m=Math.min(...vals);const ties=vals.filter(v=>v===m).length;
+      if(ties===1){winner=vals.indexOf(m);}
+    }
+    const pot=(carry+1)*amt;
+    if(winner>=0){res[winner].holes++;res[winner].value+=pot;carry=0;perHole.push({winner,tie:false});}
+    else if(played.length===slots.length&&slots.length>1){carry++;perHole.push({winner:-1,tie:true});}
+    else {perHole.push({winner:-1,tie:false});}
+  });
+  return {res,perHole,amt};
+}
+function renderSkins(){
+  const s=computeSkins();
+  const maxV=Math.max(...s.res.map(r=>r.value),0);
+  document.getElementById('skinSum').innerHTML=slots.map((p,i)=>
+    `<div class="sk ${s.res[i].value===maxV&&maxV>0?'win':''}"><div class="nm">${esc(p.name)}</div><div class="h">${s.res[i].holes} skin${s.res[i].holes!==1?'s':''}</div><div class="amt">${R(s.res[i].value)}</div></div>`
+  ).join('');
+  const H=HOLES();
+  let head=`<tr><th class="nm">Hole</th>${H.map(h=>`<th>${h.n}</th>`).join('')}</tr>`;
+  let rows=slots.map((p,i)=>{
+    const cells=H.map((h,hi)=>{const v=scores[i][h.n];const won=s.perHole[hi].winner===i;const show=v==null?'':Math.min(v,maxScore(i,h));return `<td class="${won?'skwin':''}">${show}</td>`;}).join('');
+    return `<tr><td class="nm">${esc(p.name)}</td>${cells}</tr>`;
+  }).join('');
+  let skinRow=`<tr><td class="nm">Skin</td>${s.perHole.map(ph=>ph.winner>=0?`<td class="skwin">${firstName(slots[ph.winner].name).slice(0,3)}</td>`:ph.tie?'<td class="carry">↔</td>':'<td></td>').join('')}</tr>`;
+  document.getElementById('skinTable').innerHTML=head+rows+skinRow;
+}
+function R(n){n=Math.round((+n||0)*100)/100;const cents=Math.round(n*100)%100!==0;const str=n.toFixed(cents?2:0);const[i,d]=str.split('.');return 'R'+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+d:'');}
+document.getElementById('skinAmt').addEventListener('input',renderSkins);
+
 /* ---------- persistence ---------- */
 function persistLocal(){try{localStorage.setItem('casual:current',JSON.stringify({courseKey,hcMode,slots,scores,roundId,roundDate,isFinal}));}catch(e){}}
 function restoreLocal(){try{return JSON.parse(localStorage.getItem('casual:current')||'null');}catch(e){return null;}}
@@ -513,12 +678,25 @@ async function openHistory(){
   document.getElementById('histView').hidden=false;
   document.getElementById('hTitle').textContent='Casual rounds';
   const list=document.getElementById('histList');list.innerHTML='<div class="empty">Loading…</div>';
-  if(!sb){list.innerHTML='<div class="empty">History needs a connection.</div>';return;}
+  // live round (local, not yet final)
+  let liveRow='';
+  try{
+    const d=JSON.parse(localStorage.getItem('casual:current')||'null');
+    if(d&&d.courseKey&&!d.isFinal&&Array.isArray(d.scores)){
+      const played=d.scores.reduce((m,s)=>Math.max(m,Object.keys(s||{}).length),0);
+      if(played>0){
+        const names=(d.slots||[]).map(s=>s.name).filter(Boolean).join(', ');
+        const cn=(COURSES[d.courseKey]&&COURSES[d.courseKey].name)||'';
+        liveRow=`<div class="hrow" data-live="1"><div class="main"><div class="d">${fmtDate(d.roundDate)}<span class="tag" style="background:#1f9d55">● LIVE</span></div><div class="s">${esc(cn)} · ${esc(names)} · ${played}/18</div></div></div>`;
+      }
+    }
+  }catch(e){}
+  if(!sb){list.innerHTML=liveRow||'<div class="empty">History needs a connection.</div>';
+    if(liveRow)list.querySelector('[data-live]').onclick=resumeLive;return;}
   try{
     const {data,error}=await sb.from('casual_rounds').select('*').order('round_date',{ascending:false}).order('created_at',{ascending:false}).limit(200);
     if(error)throw error;
-    if(!data||!data.length){list.innerHTML='<div class="empty">No casual rounds saved yet.</div>';return;}
-    list.innerHTML=data.map(r=>{
+    const rows=(data||[]).map(r=>{
       const names=(r.players||[]).map(p=>p.name).filter(Boolean).join(', ');
       const tag=r.final?'<span class="tag">FINAL</span>':'';
       return `<div class="hrow" data-id="${r.id}">
@@ -526,12 +704,22 @@ async function openHistory(){
         <button class="del" data-del="${r.id}" title="Delete">🗑</button>
       </div>`;
     }).join('');
-    list.querySelectorAll('.hrow').forEach(row=>row.onclick=e=>{if(e.target.closest('.del'))return;openSaved(data.find(x=>x.id===row.dataset.id));});
+    if(!liveRow&&!rows){list.innerHTML='<div class="empty">No casual rounds saved yet.</div>';return;}
+    list.innerHTML=liveRow+rows;
+    const live=list.querySelector('[data-live]');if(live)live.onclick=resumeLive;
+    list.querySelectorAll('.hrow[data-id]').forEach(row=>row.onclick=e=>{if(e.target.closest('.del'))return;openSaved((data||[]).find(x=>x.id===row.dataset.id));});
     list.querySelectorAll('.del').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();if(!confirm('Delete this casual round?'))return;
       await sb.from('casual_rounds').delete().eq('id',b.dataset.del);openHistory();
     });
-  }catch(e){list.innerHTML='<div class="empty">Couldn’t load history. '+esc(e.message||'')+'</div>';}
+  }catch(e){list.innerHTML=liveRow+'<div class="empty">Couldn’t load history. '+esc(e.message||'')+'</div>';
+    const live=list.querySelector('[data-live]');if(live)live.onclick=resumeLive;}
+}
+function resumeLive(){
+  const d=JSON.parse(localStorage.getItem('casual:current')||'null');
+  if(!d||!COURSES[d.courseKey])return;
+  courseKey=d.courseKey;hcMode=d.hcMode||'hcap';slots=d.slots;scores=d.scores;roundId=d.roundId;roundDate=d.roundDate;isFinal=d.isFinal;
+  showScore();
 }
 function openSaved(r){
   if(!r)return;
@@ -549,15 +737,22 @@ function openSaved(r){
 document.getElementById('backBtn').onclick=()=>{
   const sv=document.getElementById('scoreView'),hv=document.getElementById('histView');
   if(!sv.hidden||!hv.hidden){sv.hidden=true;hv.hidden=true;document.getElementById('setupView').hidden=false;document.getElementById('hTitle').textContent='Casual round';}
-  else location.href='index.html';
+  else location.href='casual-menu.html';
 };
 
 /* ---------- boot ---------- */
 (async function(){
   renderPlayers();
   await loadData();
+  const params=new URL(location.href).searchParams;
   const d=restoreLocal();
-  if(d&&d.courseKey&&COURSES[d.courseKey]&&!d.isFinal){
+  const hasLive=d&&d.courseKey&&COURSES[d.courseKey]&&!d.isFinal;
+  if(params.get('history')==='1'){
+    openHistory();
+  }else if(params.get('new')==='1'){
+    // force a fresh setup even if a live round exists (left in storage to resume later)
+  }else if(hasLive){
+    // resume the live round (default, or ?resume=1)
     courseKey=d.courseKey;hcMode=d.hcMode||'hcap';slots=d.slots;scores=d.scores;roundId=d.roundId;roundDate=d.roundDate;isFinal=d.isFinal;
     showScore();
   }

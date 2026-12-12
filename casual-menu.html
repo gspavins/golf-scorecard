@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Casual — Golf</title>
+<link rel="icon" type="image/png" href="golf-icon.png">
+<link rel="apple-touch-icon" href="golf-icon.png">
+<meta name="theme-color" content="#293234">
+<style>
+  :root{--ink:#293234;--card:#f4f7f4;--line:#c3ccc3;--hair:#d3ddd3;--gun:#293234;--gun-dk:#1e2627;--pastel:#c5dac5;--pastel-soft:#dceadc;--pastel-deep:#7fa87f;--dim:#6f7a76}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:linear-gradient(180deg,rgba(30,38,39,.18),rgba(30,38,39,.38)),url("course-bg.jpg") center/cover fixed no-repeat;color:var(--ink);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:400px;width:100%;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.4)}
+  .hero{background:linear-gradient(180deg,var(--gun-dk),var(--gun));padding:26px 20px 22px;text-align:center;color:#fff;position:relative}
+  .hero .back{position:absolute;left:16px;top:16px;color:var(--pastel);font-size:22px;text-decoration:none;font-weight:700}
+  .hero img{width:82px;height:82px;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.35);margin-bottom:12px}
+  .hero h1{font-family:Georgia,serif;font-size:24px;color:#fff}
+  .hero .sub{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--pastel);font-weight:700;margin-top:5px}
+  .menu{padding:18px}
+  .item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;text-decoration:none;color:var(--ink);background:#e9f0e9;border:1px solid var(--hair);border-radius:11px;padding:16px;margin-bottom:12px;cursor:pointer;font:inherit;transition:background .12s}
+  .item:last-child{margin-bottom:0}
+  .item:hover{background:var(--pastel-soft)}
+  .item:active{transform:translateY(1px)}
+  .item .ic{flex:0 0 auto;width:44px;height:44px;border-radius:11px;background:var(--gun);color:var(--pastel);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .item .ic.accent{background:var(--pastel-deep);color:#fff}
+  .item .ic.gold{background:var(--pastel-deep);color:#fff}
+  .item .ic.live{background:#1f9d55;color:#fff}
+  .item .tx{flex:1;min-width:0}
+  .item .tt{font-weight:800;font-size:16px;color:var(--gun)}
+  .item .ds{font-size:12px;color:var(--dim);margin-top:2px}
+  .item .ar{color:var(--pastel-deep);font-size:20px}
+  .item[hidden]{display:none}
+  .foot{text-align:center;font-size:10px;color:var(--dim);padding:0 18px 16px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="hero">
+      <a class="back" href="welcome.html">&larr;</a>
+      <img src="golf-icon.png" alt="Golf">
+      <h1>Casual</h1>
+      <div class="sub">1–4 players</div>
+    </div>
+    <div class="menu">
+      <a class="item" id="resumeItem" href="casual.html?resume=1" hidden>
+        <span class="ic live">&#9654;</span>
+        <span class="tx"><span class="tt">Resume round</span><span class="ds" id="resumeDesc">Continue your live round</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+      <a class="item" href="casual.html?new=1">
+        <span class="ic accent">&#9971;</span>
+        <span class="tx"><span class="tt">New casual round</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+      <a class="item" href="casual.html?history=1">
+        <span class="ic" style="background:#6d6a60">&#8803;</span>
+        <span class="tx"><span class="tt">Casual rounds</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+      <a class="item" href="casual-stats.html">
+        <span class="ic accent">&#9733;</span>
+        <span class="tx"><span class="tt">Casual stats</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+      <a class="item" href="players.html">
+        <span class="ic accent">&#128100;</span>
+        <span class="tx"><span class="tt">Players</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+      <a class="item" href="courses.html">
+        <span class="ic accent">&#9971;</span>
+        <span class="tx"><span class="tt">Courses</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+      <a class="item" href="spend.html">
+        <span class="ic gold">R</span>
+        <span class="tx"><span class="tt">Spend tracker</span></span>
+        <span class="ar">&rsaquo;</span>
+      </a>
+    </div>
+    <div class="foot">v<span id="ver"></span></div>
+  </div>
+<script src="config.js"></script>
+<script>
+  document.getElementById('ver').textContent=(typeof APP_VERSION!=='undefined')?APP_VERSION:'';
+  // live casual round? (saved locally, not final, has scores)
+  try{
+    const d=JSON.parse(localStorage.getItem('casual:current')||'null');
+    if(d&&d.courseKey&&!d.isFinal&&Array.isArray(d.scores)){
+      const played=d.scores.reduce((m,s)=>Math.max(m,Object.keys(s||{}).length),0);
+      if(played>0){
+        const item=document.getElementById('resumeItem');item.hidden=false;
+        const names=(d.slots||[]).map(s=>s.name).filter(Boolean).join(', ');
+        document.getElementById('resumeDesc').textContent=(names||'Round')+' · '+played+'/18 holes';
+      }
+    }
+  }catch(e){}
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
